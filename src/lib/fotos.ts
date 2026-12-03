@@ -11,11 +11,11 @@ export async function guardarFoto(entrada: Buffer) {
   const datos = await sharp(entrada, { limitInputPixels: 40_000_000 }).rotate()
     .resize({ width: 1400, height: 1750, fit: "inside", withoutEnlargement: true }).webp({ quality: 80 }).toBuffer();
   const nombre = `${azar(16)}.webp`;
-  if (process.env.BLOB_READ_WRITE_TOKEN) {
+  if (process.env.BLOB_STORE_ID || process.env.BLOB_READ_WRITE_TOKEN) {
     const { put } = await import("@vercel/blob");
     return (await put(`fotos/${nombre}`, datos, { access: "public", contentType: "image/webp", addRandomSuffix: false })).url;
   }
-  if (process.env.VERCEL) throw new Error("Falta conectar las fotos: BLOB_READ_WRITE_TOKEN");
+  if (process.env.VERCEL) throw new Error("Falta conectar las fotos (Vercel Blob)");
   const fs = await import("node:fs/promises");
   await fs.mkdir(".datos/fotos", { recursive: true });
   await fs.writeFile(`.datos/fotos/${nombre}`, datos);
