@@ -14,6 +14,8 @@ export function Catalogo({ productos, listaTamanos }: { productos: Producto[]; l
   const tamanos = listaTamanos.filter((t) => productos.some((p) => p.tamano === t));
   const categorias = [...new Set(productos.map((p) => p.categoria))];
   const ver = productos.filter((p) => (!cat || p.categoria === cat) && (!tam || p.tamano === tam) && normal([p.nombre, p.descripcion, ...p.piedras.flatMap((x) => [x.nombre, x.significado])].join(" ")).includes(normal(busca.trim())));
+  // Los agotados van al final; el resto mantiene su orden.
+  ver.sort((a, b) => Number(hayStock(b)) - Number(hayStock(a)));
   return (
     <>
       <div className="filtros">
