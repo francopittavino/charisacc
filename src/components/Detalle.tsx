@@ -1,12 +1,15 @@
 "use client";
-import Link from "next/link";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { hayStock, pesos, type Producto } from "@/lib/tipos";
 import { Cantidad, useCarrito } from "./Carrito";
+import { Visor } from "./Visor";
+import { useVistas } from "./Vistas";
 
-export function Detalle({ p }: { p: Producto }) {
+export function Detalle({ p, enVentana = false }: { p: Producto; enVentana?: boolean }) {
   const { listo, lineas, poner } = useCarrito();
-  const [foto, setFoto] = useState(0);
+  const { abrirCarrito } = useVistas();
+  const grupo = useId();
+  const Titulo = enVentana ? "h2" : "h1";
   const [id, setId] = useState((p.variantes.find((v) => v.stock > 0) ?? p.variantes[0]).id);
   const [n, setN] = useState(1);
   const [agregado, setAgregado] = useState(false);
@@ -16,17 +19,10 @@ export function Detalle({ p }: { p: Producto }) {
   const cant = Math.max(1, Math.min(n, libres));
   return (
     <div className="detalle">
-      <div>
-        <div className="foto grande"><img src={p.fotos[foto]} alt={`${p.nombre}, foto ${foto + 1}`} width="900" height="1125" /></div>
-        {p.fotos.length > 1 && (
-          <div className="minis">
-            {p.fotos.map((f, i) => <button key={f} type="button" aria-label={`Ver foto ${i + 1}`} aria-pressed={i === foto} onClick={() => setFoto(i)}><img src={f} alt="" /></button>)}
-          </div>
-        )}
-      </div>
+      <Visor fotos={p.fotos} nombre={p.nombre} />
       <div className="info">
         <p className="frase">{p.categoria}</p>
-        <h1>{p.nombre}</h1>
+        <Titulo className="nombre">{p.nombre}</Titulo>
         <p className="precio">{pesos(p.precio)}</p>
         {p.descripcion && <p>{p.descripcion}</p>}
         {(p.tamano || p.medida) && <p className="cuentas"><b>Cuentas:</b> {[p.tamano.toLowerCase(), p.medida].filter(Boolean).join(", ")}</p>}
@@ -35,7 +31,7 @@ export function Detalle({ p }: { p: Producto }) {
             <legend>Elegí una opción</legend>
             {p.variantes.map((x) => (
               <label key={x.id}>
-                <input type="radio" name="variante" checked={x.id === id} disabled={x.stock === 0} onChange={() => { setId(x.id); setN(1); setAgregado(false); }} />
+                <input type="radio" name={grupo} checked={x.id === id} disabled={x.stock === 0} onChange={() => { setId(x.id); setN(1); setAgregado(false); }} />
                 <span>{x.nombre}{x.stock === 0 && " (sin stock)"}</span>
               </label>
             ))}
@@ -47,7 +43,7 @@ export function Detalle({ p }: { p: Producto }) {
             <button className="boton" disabled={!listo} onClick={() => { poner(id, yaHay + cant); setN(1); setAgregado(true); }}>Agregar al carrito</button>
           </div>
         ) : <p className="aviso">Ya tenés en el carrito todas las unidades disponibles.</p>}
-        <p className="agregado" role="status">{agregado && <>¡Listo, ya está en tu carrito! <Link href="/carrito">Ver carrito</Link></>}</p>
+        <p className="agregado" role="status">{agregado && <>¡Listo, ya está en tu carrito! <button type="button" className="enlace" onClick={abrirCarrito}>Ver carrito</button></>}</p>
         {p.piedras.length > 0 && (
           <section className="piedras">
             <h2>{p.piedras.length > 1 ? "Sus piedras" : "Su piedra"}</h2>

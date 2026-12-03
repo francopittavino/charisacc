@@ -4,7 +4,7 @@ import type { Producto, Variante } from "@/lib/tipos";
 
 type Guardado = Record<string, number>;
 export type Linea = { producto: Producto; variante: Variante; cantidad: number };
-type Ctx = { listo: boolean; lineas: Linea[]; unidades: number; total: number; ajustado: boolean; poner: (id: string, n: number) => void; vaciar: () => void };
+type Ctx = { productos: Producto[]; listo: boolean; lineas: Linea[]; unidades: number; total: number; ajustado: boolean; poner: (id: string, n: number) => void; vaciar: () => void };
 const Contexto = createContext<Ctx | null>(null);
 const CLAVE = "charis-carrito";
 
@@ -49,7 +49,7 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
   };
   return (
     <Contexto.Provider value={{
-      listo, lineas, ajustado, poner, vaciar: () => guardar({}),
+      productos, listo, lineas, ajustado, poner, vaciar: () => guardar({}),
       unidades: lineas.reduce((s, l) => s + l.cantidad, 0),
       total: lineas.reduce((s, l) => s + l.cantidad * l.producto.precio, 0),
     }}>{children}</Contexto.Provider>

@@ -1,3 +1,3 @@
-import { Compra } from "@/components/Compra";
-export const metadata = { title: "Carrito | Charis Accesorios" };
-export default function Pagina() { return <main className="seccion corta"><Compra /></main>; }
+import { redirect } from "next/navigation";
+// El carrito ahora se abre al costado; los enlaces viejos vuelven a la tienda.
+export default function Pagina() { redirect("/"); }

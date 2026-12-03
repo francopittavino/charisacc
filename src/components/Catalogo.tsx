@@ -1,11 +1,13 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
+import { useVistas } from "./Vistas";
 import { hayStock, pesos, type Producto } from "@/lib/tipos";
 
 const normal = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
 export function Catalogo({ productos, listaTamanos }: { productos: Producto[]; listaTamanos: string[] }) {
+  const { abrirProducto } = useVistas();
   const [busca, setBusca] = useState("");
   const [cat, setCat] = useState("");
   const [tam, setTam] = useState("");
@@ -29,7 +31,10 @@ export function Catalogo({ productos, listaTamanos }: { productos: Producto[]; l
       <ul className="grilla">
         {ver.map((p) => (
           <li key={p.slug}>
-            <Link href={`/producto/${p.slug}`} className={`producto${hayStock(p) ? "" : " agotado"}`}>
+            <Link prefetch={false} href={`/producto/${p.slug}`} onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // permite abrir en otra pestana
+              e.preventDefault(); abrirProducto(p.slug);
+            }} className={`producto${hayStock(p) ? "" : " agotado"}`}>
               <div className="foto">
                 <img src={p.fotos[0]} alt={p.nombre} width="900" height="1125" loading="lazy" />
                 {!hayStock(p) && <span className="sello">Sin stock</span>}
