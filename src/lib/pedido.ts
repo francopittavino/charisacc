@@ -50,15 +50,15 @@ export async function prepararPedido(datos: unknown): Promise<Resultado> {
   const [n] = await q("select count(*)::int as total, (count(*) filter (where origen = $1 and clave <> $2 and creado > now() - interval '1 hour'))::int as mios from pedidos", [origen, d.clave]);
   if (n.mios >= 10 || n.total >= 500) return mal("Hay demasiados pedidos seguidos. Escribinos por Instagram o probá más tarde.");
   // La clave evita duplicar el pedido si la clienta vuelve atras y lo corrige.
-  const [ped] = await q(
+  await q(
     `insert into pedidos (clave, origen, nombre, telefono, entrega, direccion, pago, items, total) values ($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9)
      on conflict (clave) do update set nombre=excluded.nombre, telefono=excluded.telefono, entrega=excluded.entrega, direccion=excluded.direccion,
-     pago=excluded.pago, items=excluded.items, total=excluded.total returning id`,
+     pago=excluded.pago, items=excluded.items, total=excluded.total`,
     [d.clave, origen, nombre, telefono, entrega, entrega === "Envío en Santa Fe" ? direccion : "", pago, JSON.stringify(items), total]);
   revalidatePath("/admin", "layout");
   const envio = entrega === "Envío en Santa Fe";
   const mensaje = [
-    "¡Hola Charis! Quiero hacer este pedido (n.º " + ped.id + "):", "", ...lineas, "",
+    "¡Hola Charis! Quiero hacer este pedido:", "", ...lineas, "",
     `*Total: ${pesos(total)}*${envio ? " (más envío, a coordinar)" : ""}`, "",
     `Nombre: ${nombre}`, `Teléfono: ${telefono}`, `Entrega: ${entrega}`,
     ...(envio ? [`Dirección: ${direccion}`] : []), `Pago: ${pago}`,
