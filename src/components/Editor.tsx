@@ -78,7 +78,7 @@ export function Editor({ p, categorias, tamanos, listaPiedras }: { p: ProductoAd
       <label>Categoría<select name="categoria" defaultValue={p?.categoria_id}>{categorias.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}</select></label>
       <EditorPiedras lista={listaPiedras} piedras={piedras} cambiar={setPiedras} />
       <div className="dos">
-        <label>Tamaño de cuencas<select name="tamano" defaultValue={p?.tamano ?? ""}><option value="">Sin indicar</option>{tamanos.map((t) => <option key={t}>{t}</option>)}</select></label>
+        <label>Tamaño de cuentas<select name="tamano" defaultValue={p?.tamano ?? ""}><option value="">Sin indicar</option>{tamanos.map((t) => <option key={t}>{t}</option>)}</select></label>
         <label>Medida (opcional)<input name="medida" placeholder="Ej.: 6 mm" maxLength={30} defaultValue={p?.medida} /></label>
       </div>
       <div className="dos">

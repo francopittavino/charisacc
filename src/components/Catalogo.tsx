@@ -25,7 +25,7 @@ export function Catalogo({ productos, listaTamanos }: { productos: Producto[]; l
         </div>
       </div>
       {tamanos.length > 1 && (
-        <label className="por-tamano">Tamaño de cuencas
+        <label className="por-tamano">Tamaño de cuentas
           <select value={tam} onChange={(e) => setTam(e.target.value)}><option value="">Todos</option>{tamanos.map((t) => <option key={t}>{t}</option>)}</select>
         </label>
       )}
