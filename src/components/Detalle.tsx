@@ -25,7 +25,7 @@ export function Detalle({ p, enVentana = false }: { p: Producto; enVentana?: boo
         <Titulo className="nombre">{p.nombre}</Titulo>
         <p className="precio">{pesos(p.precio)}</p>
         {p.descripcion && <p>{p.descripcion}</p>}
-        {(p.tamano || p.medida) && <p className="cuentas"><b>Cuentas:</b> {[p.tamano.toLowerCase(), p.medida].filter(Boolean).join(", ")}</p>}
+        {(p.tamano || p.medida) && <p className="cuentas"><b>Cuencas:</b> {[p.tamano.toLowerCase(), p.medida].filter(Boolean).join(", ")}</p>}
         {p.variantes.length > 1 && (
           <fieldset className="opciones">
             <legend>Elegí una opción</legend>
